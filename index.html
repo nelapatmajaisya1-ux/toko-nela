@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toko Herbal Nusantara — Rempah &amp; Kesehatan Alami</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ANIMASI PEMBUKA -->
+  <div id="opening-splash" class="splash-screen" aria-hidden="true">
+    <div class="splash-content">
+      <div class="splash-logo-wrap">
+        <svg class="splash-leaf" viewBox="0 0 64 64" fill="none">
+          <path d="M52 10C30 10 14 22 14 44C14 48 15 51 16 54C24 44 36 34 50 26C38 36 28 45 20 55C24 56 28 56 32 56C48 56 56 42 56 16C56 13 54 10 52 10Z" fill="#4f7958"/>
+          <path d="M14 54C24 42 36 31 52 18" stroke="#e9f2e6" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="splash-title">Herbal <span>Nusantara</span></h1>
+      <p class="splash-subtitle">Kemurnian Rempah &amp; Kesehatan Alami</p>
+      <div class="splash-progress"><div class="splash-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span style="font-size:1.35rem;">🌿</span>
+        <span id="storeBrandTitle"><strong>Toko Herbal Nusantara</strong></span>
+      </a>
+
+      <div class="nav-actions">
+        <button id="cartBtn" class="icon-btn" aria-label="Keranjang">
+          🛒 <span id="cartCount" class="badge">0</span>
+        </button>
+        <button id="ordersBtn" class="btn-outline" style="display:none;">Pesanan</button>
+        <button id="adminBtn" class="btn-outline" style="display:none;">Dashboard Admin</button>
+        <button id="authBtn" class="btn-primary">Masuk</button>
+      </div>
+
+      <div class="nav-search">
+        <input id="searchInput" type="search" placeholder="Cari jahe merah, kunyit, madu hutan..." />
+        <button id="searchBtn">Cari</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KATALOG PRODUK (LANGSUNG DI ATAS SEPERTI TAMPILAN AWAL) -->
+  <main id="top" class="section" style="padding-top:24px;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 style="font-size:1.65rem;">Katalog Produk Herbal</h2>
+          <p class="muted">Pilih kategori atau urutkan sesuai kebutuhan Anda.</p>
+        </div>
+        <div class="filter-bar">
+          <select id="categoryFilter"><option value="all">Semua Kategori</option></select>
+          <select id="sortFilter">
+            <option value="default">Urutkan: Terbaru</option>
+            <option value="price-asc">Harga: Terendah</option>
+            <option value="price-desc">Harga: Tertinggi</option>
+            <option value="bestseller">Terlaris</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productGrid" class="product-grid"></div>
+    </div>
+  </main>
+
+  <!-- MODAL LOGIN / REGISTER -->
+  <div id="authModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" data-close="authModal">&times;</button>
+      <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Masuk</button>
+        <button class="tab-btn" data-tab="register">Daftar</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <h3>Masuk ke Akun</h3>
+        <input type="email" id="loginEmail" placeholder="Email" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit" class="btn-primary full">Masuk</button>
+        <p class="form-hint">Demo Admin: <code>admin@herbal.test</code> / <code>password</code><br/>Demo User: <code>budi@herbal.test</code> / <code>password</code></p>
+      </form>
+      <form id="registerForm" class="auth-form" style="display:none;">
+        <h3>Daftar Pelanggan Baru</h3>
+        <input type="text" id="regName" placeholder="Nama Lengkap" required />
+        <input type="email" id="regEmail" placeholder="Email" required />
+        <input type="password" id="regPassword" placeholder="Password (min. 6 karakter)" required minlength="6" />
+        <button type="submit" class="btn-primary full">Daftar Sekarang</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL PRODUK -->
+  <div id="productModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close="productModal">&times;</button>
+      <div id="productModalContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KERANJANG & CHECKOUT -->
+  <div id="cartModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close="cartModal">&times;</button>
+      <h2>Keranjang Belanja</h2>
+      <div id="cartItems"></div>
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Kode kupon (contoh: HERBAL10)" />
+        <button id="applyCouponBtn" class="btn-outline">Pakai</button>
+      </div>
+      <div id="cartSummary" class="cart-summary"></div>
+      <div class="checkout-section">
+        <h3>Informasi Pengiriman &amp; Pembayaran</h3>
+        <input type="text" id="shipAddress" placeholder="Alamat lengkap pengiriman" required />
+        <select id="shipMethodSelect"></select>
+        <select id="payMethod">
+          <option value="QRIS">QRIS Instan (Scan Barcode)</option>
+          <option value="Transfer Bank">Transfer Bank (BCA / Mandiri)</option>
+          <option value="COD">COD (Bayar di Tempat)</option>
+        </select>
+        <button id="checkoutBtn" class="btn-primary full">Buat Pesanan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QRIS -->
+  <div id="qrisModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="text-align:center;">
+      <button class="modal-close" data-close="qrisModal">&times;</button>
+      <h2>Pembayaran QRIS</h2>
+      <p class="muted">Scan kode QR di bawah ini untuk menyelesaikan pembayaran</p>
+      <div class="qris-box">
+        <svg viewBox="0 0 180 180" width="180" height="180">
+          <rect width="180" height="180" fill="#fff"/>
+          <rect x="14" y="14" width="44" height="44" fill="#1f2e24"/>
+          <rect x="22" y="22" width="28" height="28" fill="#fff"/>
+          <rect x="28" y="28" width="16" height="16" fill="#4f7958"/>
+          <rect x="122" y="14" width="44" height="44" fill="#1f2e24"/>
+          <rect x="130" y="22" width="28" height="28" fill="#fff"/>
+          <rect x="136" y="28" width="16" height="16" fill="#4f7958"/>
+          <rect x="14" y="122" width="44" height="44" fill="#1f2e24"/>
+          <rect x="22" y="130" width="28" height="28" fill="#fff"/>
+          <rect x="28" y="136" width="16" height="16" fill="#4f7958"/>
+          <path d="M74 20h12v12H74zm24 0h12v24H98zM74 44h12v12H74zm-54 30h24v12H20zm36 0h24v12H56zm36 0h24v24H92zm36 0h34v12h-34zM20 98h36v12H20zm48 0h12v24H68zm50 12h44v12h-44zM74 134h24v12H74zm36 0h12v32h-12zm24 12h28v20h-28z" fill="#1f2e24"/>
+        </svg>
+        <div style="font-size:0.8rem;color:#4f7958;font-weight:700;margin-top:6px;">NMID: ID1026300098123</div>
+      </div>
+      <p id="qrisTotal" style="font-weight:700;font-size:1.15rem;"></p>
+      <button id="confirmPaidBtn" class="btn-primary full">Saya Sudah Bayar</button>
+    </div>
+  </div>
+
+  <!-- MODAL RIWAYAT PESANAN -->
+  <div id="ordersModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close="ordersModal">&times;</button>
+      <h2>Riwayat Pesanan Saya</h2>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <button id="chatToggle" class="chat-toggle" aria-label="Buka Chatbot">💬</button>
+  <div id="chatBox" class="chat-box">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <span class="chat-status-dot"></span>
+        <div>
+          <strong>Asisten Herbal Nusantara</strong>
+          <small>Online • Siap membantu</small>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button id="chatReset" title="Bersihkan chat">↺</button>
+        <button id="chatClose" title="Tutup">&times;</button>
+      </div>
+    </div>
+    <div id="chatQuickReplies" class="chat-quick-replies"></div>
+    <div id="chatMessages" class="chat-messages">
+      <div class="msg bot">Halo! Ada yang bisa saya bantu terkait produk herbal, promo, atau pesanan Anda? 🌿</div>
+    </div>
+    <form id="chatForm" class="chat-input">
+      <input id="chatText" type="text" placeholder="Tanya produk, ongkir, promo..." required />
+      <button type="submit">Kirim</button>
+    </form>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <h3 id="footerStoreName">🌿 Toko Herbal Nusantara</h3>
+        <p id="footerStoreAddress" class="muted">Jl. Rempah Nusantara No. 108, Padang, Sumatera Barat</p>
+      </div>
+      <div>
+        <p id="footerEmail" class="muted">Email: halo@herbalnusantara.id</p>
+        <p id="footerWa" class="muted">WhatsApp: 0812-3456-7890</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Toko Herbal Nusantara. Seluruh hak cipta dilindungi.</div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
